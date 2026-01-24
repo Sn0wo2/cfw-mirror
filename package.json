@@ -1,0 +1,24 @@
+{
+  "name": "cfw-mirror",
+  "type": "module",
+  "scripts": {
+    "deploy": "npm run build && wrangler deploy",
+    "deploy:prod": "npm run build:prod && wrangler deploy",
+    "deploy:dev": "npm run build:dev && wrangler deploy --config wrangler.dev.jsonc",
+    "dev": "npm run build:dev && wrangler dev --config wrangler.dev.jsonc",
+    "dev:prod": "npm run build:prod && wrangler dev",
+    "start": "wrangler dev",
+    "build": "vite build --mode production",
+    "build:dev": "vite build --mode development",
+    "build:prod": "vite build --mode production",
+    "typecheck": "tsc --noEmit",
+    "cf-typegen": "wrangler types"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.30",
+    "html-minifier-terser": "^7.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "wrangler": "^4.60.0"
+  }
+}

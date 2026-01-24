@@ -1,0 +1,328 @@
+<style>
+.mirror-notice-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2147483647;
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.mirror-notice-overlay.show {
+    opacity: 1;
+    visibility: visible;
+}
+
+.mirror-notice-card {
+    background: white;
+    border-radius: 28px;
+    padding: 32px;
+    max-width: 400px;
+    width: 90%;
+    box-shadow: 
+        0 12px 32px rgba(0, 0, 0, 0.12),
+        0 4px 16px rgba(0, 0, 0, 0.08);
+    transform: translateY(20px) scale(0.95);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    position: relative;
+}
+
+.mirror-notice-overlay.show .mirror-notice-card {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+}
+
+.mirror-notice-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 20px;
+    background: linear-gradient(135deg, #1976d2, #1565c0);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: pulse 2s infinite;
+}
+
+.mirror-notice-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: white;
+}
+
+.mirror-notice-github {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 24px;
+    height: 24px;
+    opacity: 0.7;
+    transition: opacity 0.2s ease;
+    cursor: pointer;
+}
+
+.mirror-notice-github:hover {
+    opacity: 1;
+}
+
+.mirror-notice-github svg {
+    width: 24px;
+    height: 24px;
+    fill: #6750a4;
+}
+
+.mirror-notice-title {
+    margin: 0 0 12px;
+    font-size: 24px;
+    font-weight: 500;
+    color: #1c1b1f;
+    text-align: center;
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.mirror-notice-message {
+    margin: 0 0 24px;
+    font-size: 16px;
+    line-height: 1.5;
+    color: #49454f;
+    text-align: center;
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.mirror-notice-buttons {
+    display: flex;
+    gap: 12px;
+    flex-direction: column;
+}
+
+.mirror-notice-button {
+    height: 40px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    border: none;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    overflow: hidden;
+}
+
+.mirror-notice-button::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%);
+    transition: width 0.6s, height 0.6s;
+}
+
+.mirror-notice-button:active::before {
+    width: 300px;
+    height: 300px;
+}
+
+.mirror-notice-button.primary {
+    background: #1976d2;
+    color: white;
+    box-shadow: 0 1px 3px rgba(25, 118, 210, 0.3);
+}
+
+.mirror-notice-button.primary:hover {
+    background: #1565c0;
+    box-shadow: 0 2px 8px rgba(25, 118, 210, 0.4);
+    transform: translateY(-1px);
+}
+
+.mirror-notice-button.secondary {
+    background: transparent;
+    color: #1976d2;
+    border: 1px solid #dadce0;
+}
+
+.mirror-notice-button.secondary:hover {
+    border-color: #1976d2;
+    background: rgba(25, 118, 210, 0.04);
+    transform: translateY(-1px);
+}
+
+@keyframes pulse {
+    0%, 100% {
+        box-shadow: 0 0 0 0 rgba(25, 118, 210, 0.4);
+    }
+    50% {
+        box-shadow: 0 0 0 8px rgba(25, 118, 210, 0);
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.mirror-notice-card {
+    animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+</style>
+
+<script>
+class MirrorNotice {
+    constructor() {
+        this.overlay = null;
+        this.card = null;
+        this.isVisible = false;
+        this.init();
+    }
+
+    init() {
+        if (localStorage.getItem('mirror-notice-acknowledged')) {
+            return;
+        }
+
+        this.createOverlay();
+        this.show();
+    }
+
+    createOverlay() {
+        this.overlay = document.createElement('div');
+        this.overlay.className = 'mirror-notice-overlay';
+
+        this.card = document.createElement('div');
+        this.card.className = 'mirror-notice-card';
+
+        const icon = document.createElement('div');
+        icon.className = 'mirror-notice-icon';
+        icon.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+            </svg>
+        `;
+
+        const title = document.createElement('h2');
+        title.className = 'mirror-notice-title';
+        title.textContent = 'Mirror Site Notice';
+
+        const message = document.createElement('p');
+        message.className = 'mirror-notice-message';
+        message.innerHTML = 'You are accessing a mirror site. For the latest updates, please visit the official site.<br><small style="color: #6750a4; font-size: 12px;">Questions? Contact: <a href="mailto:abuse@me0wo.cc" style="color: #6750a4; text-decoration: none;">abuse@me0wo.cc</a></small>';
+
+        const buttonContainer = document.createElement('div');
+        buttonContainer.className = 'mirror-notice-buttons';
+
+        const primaryBtn = document.createElement('button');
+        primaryBtn.className = 'mirror-notice-button primary';
+        primaryBtn.textContent = 'Visit Official Site';
+
+        const secondaryBtn = document.createElement('button');
+        secondaryBtn.className = 'mirror-notice-button secondary';
+        secondaryBtn.textContent = 'Continue Browsing';
+
+        const githubLink = document.createElement('a');
+        githubLink.className = 'mirror-notice-github';
+        githubLink.href = 'https://github.com/Sn0wo2/cfw-mirror';
+        githubLink.target = '_blank';
+        githubLink.rel = 'noopener noreferrer';
+
+        // github svg icon
+        githubLink.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+            </svg>
+        `;
+
+        buttonContainer.appendChild(primaryBtn);
+        buttonContainer.appendChild(secondaryBtn);
+        this.card.appendChild(icon);
+        this.card.appendChild(title);
+        this.card.appendChild(message);
+        this.card.appendChild(buttonContainer);
+        this.card.appendChild(githubLink);
+        this.overlay.appendChild(this.card);
+        document.body.appendChild(this.overlay);
+
+        this.bindEvents(primaryBtn, secondaryBtn);
+    }
+
+    bindEvents(primaryBtn, secondaryBtn) {
+        primaryBtn.addEventListener('click', () => {
+            this.acknowledge();
+            window.open('https://fantastic-packages.github.io', '_blank');
+            this.hide();
+        });
+
+        secondaryBtn.addEventListener('click', () => {
+            this.acknowledge();
+            this.hide();
+        });
+
+        const handleKeydown = (e) => {
+            if (e.key === 'Escape' && this.isVisible) {
+                this.acknowledge();
+                this.hide();
+                document.removeEventListener('keydown', handleKeydown);
+            }
+        };
+        document.addEventListener('keydown', handleKeydown);
+    }
+
+    show() {
+        if (this.isVisible) return;
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', () => this.show());
+            return;
+        }
+
+        this.isVisible = true;
+
+        setTimeout(() => {
+            this.overlay.classList.add('show');
+        }, 500);
+    }
+
+    hide() {
+        if (!this.isVisible) return;
+
+        this.isVisible = false;
+        this.overlay.classList.remove('show');
+
+        setTimeout(() => {
+            if (this.overlay && this.overlay.parentNode) {
+                this.overlay.parentNode.removeChild(this.overlay);
+            }
+        }, 400);
+    }
+
+    acknowledge() {
+        localStorage.setItem('mirror-notice-acknowledged', 'true');
+    }
+}
+
+// 初始化组件
+document.addEventListener('DOMContentLoaded', () => {
+    new MirrorNotice();
+});
+
+if (document.readyState !== 'loading') {
+    new MirrorNotice();
+}
+</script>
