@@ -1,0 +1,32 @@
+#:schema node_modules/wrangler/config-schema.json
+# Example wrangler config for cfw-mirror.
+# Copy to wrangler.toml (gitignored) and adjust for your deployment:
+#   cp wrangler.example.toml wrangler.toml
+#
+# Site-specific values (TARGET_ORIGIN, START_PATH, REFERER, INJECTION_HTML)
+# are secrets, not vars — see README.md.
+
+name = "cfw-mirror"
+main = "src/index.ts"
+compatibility_date = "2026-10-17"
+
+[observability]
+enabled = true
+
+[vars]
+# Generic behavior flags ("true"/"false", trimmed and case-insensitive).
+
+# Send CORS headers and handle preflight requests.
+ENABLE_CORS = "true"
+
+# Value for Access-Control-Allow-Origin (used when ENABLE_CORS is on).
+ACCESS_CONTROL_ORIGIN = "*"
+
+# Inject the INJECTION_HTML secret before </body> of proxied pages.
+ENABLE_HTML_INJECTION = "true"
+
+# Replace target-origin strings in text bodies.
+ENABLE_CONTENT_REPLACEMENT = "true"
+
+# Strip CSP / Clear-Site-Data from responses.
+REMOVE_SECURITY_HEADERS = "true"

@@ -130,6 +130,7 @@ worker-configuration.d.ts
 
 # site-specific files (per-deployment mirror target)
 inject.html
+wrangler.toml
 
 # editors & IDEs
 .vscode/

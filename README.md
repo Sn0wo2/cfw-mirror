@@ -2,7 +2,6 @@
 
 ## Configuration
 
-Everything site-specific is a **secret**. Generic behavior flags are **vars** in [wrangler.toml](wrangler.toml) (gitignored; copy it from [wrangler.example.toml](wrangler.example.toml)).
 
 | Variable                     | Kind   | Required | Default | Description                                       |
 | ---------------------------- | ------ | -------- | ------- | ------------------------------------------------- |
@@ -18,9 +17,10 @@ Everything site-specific is a **secret**. Generic behavior flags are **vars** in
 
 Boolean vars accept `"true"` / `"false"` and are trimmed and case-insensitive.
 
-HTML injection:
-
 ```sh
-cp inject.example.html inject.html   # then edit (file is gitignored)
+cp wrangler.example.toml wrangler.toml # then edit
+
+# HTML injection:
+cp inject.example.html inject.html   # then edit
 bun run config:upload
 ```
