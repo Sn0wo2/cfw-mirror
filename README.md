@@ -1,5 +1,7 @@
 # cfw-mirror
 
+[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/Sn0wo2/cfw-mirror)
+
 ## Configuration
 
 
