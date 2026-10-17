@@ -1,0 +1,13 @@
+# Required: bare http(s) origin of the site to mirror (no path, query or userinfo)
+TARGET_ORIGIN=https://example.com
+
+# Optional: "/" redirects visitors to this path (must start with "/")
+#START_PATH=/releases
+
+# Optional: Referer header sent to the target instead of the visitor's own
+#REFERER=https://example.com/
+
+# Optional: HTML injected before </body> of proxied text/html responses.
+# For production upload it from a file instead:
+#   cp inject.example.html inject.html && bun run config:upload
+#INJECTION_HTML=<div>...</div>

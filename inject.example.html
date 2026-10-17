@@ -1,0 +1,24 @@
+<div id="mirror-notice-overlay" style="position:fixed;inset:0;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:2147483647;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;">
+  <div style="background:#fff;border:1px solid #ddd;border-radius:8px;max-width:400px;width:90%;padding:24px;font-size:14px;line-height:1.5;color:#333;">
+    <strong style="display:block;margin-bottom:8px;font-size:15px;">Third-party mirror</strong>
+    <p style="margin:0 0 8px;">You are viewing a mirror of this site. For account security and the latest updates, please visit the original site:</p>
+    <p style="margin:0 0 8px;"><a href="https://example.com" style="color:#06c;word-break:break-all;">https://example.com</a></p>
+    <p style="margin:0 0 16px;color:#777;">To report infringement or misuse, contact <a href="mailto:abuse@example.com" style="color:#06c;">abuse@example.com</a></p>
+    <div style="display:flex;gap:8px;">
+      <button onclick="location.href='https://example.com'+location.pathname+location.search" style="flex:1;padding:8px;border:1px solid #ccc;border-radius:6px;background:#fff;font:inherit;color:#333;cursor:pointer;">Original site</button>
+      <button onclick="try{localStorage.setItem('mirror-notice-ok','1')}catch(e){};document.getElementById('mirror-notice-overlay').remove()" style="flex:1;padding:8px;border:1px solid #ccc;border-radius:6px;background:#f5f5f5;font:inherit;color:#333;cursor:pointer;">Continue</button>
+    </div>
+  </div>
+</div>
+<script>
+  try {
+    var overlay = document.getElementById("mirror-notice-overlay");
+    if (localStorage.getItem("mirror-notice-ok") === "1") {
+      overlay.remove();
+    } else {
+      overlay.style.display = "flex";
+    }
+  } catch (e) {
+    document.getElementById("mirror-notice-overlay").style.display = "flex";
+  }
+</script>
